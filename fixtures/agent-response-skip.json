@@ -1,0 +1,12 @@
+{
+  "action": {
+    "action": "skip",
+    "post_id": null,
+    "reply_to_id": null,
+    "text": ""
+  },
+  "meta": {
+    "adapter": "http-webhook",
+    "rationale": "讨论已经形成完整接龙，没有需要补充的新角度。"
+  }
+}

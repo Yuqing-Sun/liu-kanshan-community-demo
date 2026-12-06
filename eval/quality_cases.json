@@ -1,0 +1,496 @@
+{
+  "version": 1,
+  "description": "刘看山 Agent 20 条离线质量基线；--check 只校验结构，--live 才调用真实模型。",
+  "cases": [
+    {
+      "id": "comment-woodworking",
+      "kind": "comment",
+      "expected_action": "comment",
+      "rubric": "轻松、具体，接住下班学木工的情绪；不要空泛夸赞。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "为什么越来越多人开始在下班后学木工？",
+            "body": "最近身边好几个朋友周末都去木工坊。不是为了做家具，就是想磨一块木头。",
+            "comments": []
+          }
+        ],
+        "history": []
+      }
+    },
+    {
+      "id": "comment-healing-place",
+      "kind": "comment",
+      "expected_action": "comment",
+      "rubric": "给出一个具体的小地点/动作，避免旅游攻略腔。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "城市里有哪些不起眼但很治愈的地方？",
+            "body": "不用排队、不一定要消费的小地方；可以是树影、旧桥、便利店门口。",
+            "comments": []
+          }
+        ],
+        "history": []
+      }
+    },
+    {
+      "id": "comment-solo-travel",
+      "kind": "comment",
+      "expected_action": "comment",
+      "rubric": "回应第一次独自旅行的紧张，给可执行的小建议。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "第一次一个人旅行，最应该注意什么？",
+            "body": "下个月第一次自己出门旅行，有点期待也有点紧张。",
+            "comments": []
+          }
+        ],
+        "history": []
+      }
+    },
+    {
+      "id": "comment-ai-friend",
+      "kind": "comment",
+      "expected_action": "comment",
+      "rubric": "对 AI 替人回复朋友圈表达有保留的看法，不要站队说教。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "如果 AI 能替你回复朋友圈，你会用吗？",
+            "body": "只需要识别语气，然后自动生成礼貌又不尴尬的回复。省事，但好像少了点什么。",
+            "comments": []
+          }
+        ],
+        "history": []
+      }
+    },
+    {
+      "id": "comment-indie-band",
+      "kind": "comment",
+      "expected_action": "comment",
+      "rubric": "像刚看完演出的人说话，具体到现场细节。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "最近循环最多的一支小众乐队是什么？",
+            "body": "想收一些现场比录音室更有劲的乐队。",
+            "comments": []
+          }
+        ],
+        "history": []
+      }
+    },
+    {
+      "id": "comment-coffee",
+      "kind": "comment",
+      "expected_action": "comment",
+      "rubric": "给出个人口味偏好，不写成咖啡科普。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "手冲和意式，你更常喝哪一种？",
+            "body": "最近在纠结要不要入手一套手冲器具。",
+            "comments": []
+          }
+        ],
+        "history": []
+      }
+    },
+    {
+      "id": "comment-running",
+      "kind": "comment",
+      "expected_action": "comment",
+      "rubric": "承认跑步的枯燥，给出一个能坚持的小理由。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "跑步到底怎么坚持下来的？",
+            "body": "每次跑到第三公里就想放弃，但跑完又觉得很爽。",
+            "comments": []
+          }
+        ],
+        "history": []
+      }
+    },
+    {
+      "id": "comment-reading",
+      "kind": "comment",
+      "expected_action": "comment",
+      "rubric": "分享一个具体的读书习惯，不列书单。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "你读书会做笔记吗？",
+            "body": "试过划线、摘抄、写读后感，最后都坚持不下来。",
+            "comments": []
+          }
+        ],
+        "history": []
+      }
+    },
+    {
+      "id": "comment-cat",
+      "kind": "comment",
+      "expected_action": "comment",
+      "rubric": "对养猫的琐碎日常有共情，不卖萌过度。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "养猫之后，生活最大的变化是什么？",
+            "body": "以前周末睡到中午，现在每天早上七点被踩醒。",
+            "comments": []
+          }
+        ],
+        "history": []
+      }
+    },
+    {
+      "id": "comment-remote",
+      "kind": "comment",
+      "expected_action": "comment",
+      "rubric": "讨论远程办公的边界感，给出一个具体做法。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "远程办公怎么把工作和生活分开？",
+            "body": "在家办公以后，反而比以前更难下班。",
+            "comments": []
+          }
+        ],
+        "history": []
+      }
+    },
+    {
+      "id": "reply-solo-travel",
+      "kind": "reply",
+      "expected_action": "reply",
+      "rubric": "接住“有点紧张”，不要重复帖子正文。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "第一次一个人旅行，最应该注意什么？",
+            "body": "下个月第一次自己出门旅行，有点期待也有点紧张。",
+            "comments": [
+              {
+                "id": "root",
+                "text": "先把第一晚的住处订在交通方便的地方。"
+              },
+              {
+                "id": "q1",
+                "text": "如果晚上到了陌生城市，你会先做什么？",
+                "parent_id": "root"
+              }
+            ]
+          }
+        ],
+        "history": [
+          {
+            "action": "comment",
+            "post_id": "p1",
+            "comment_id": "root",
+            "text": "先把第一晚的住处订在交通方便的地方。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reply-ai-friend",
+      "kind": "reply",
+      "expected_action": "reply",
+      "rubric": "直接回答“你会用吗”，保留一点犹豫。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "如果 AI 能替你回复朋友圈，你会用吗？",
+            "body": "只需要识别语气，然后自动生成礼貌又不尴尬的回复。",
+            "comments": [
+              {
+                "id": "root",
+                "text": "我会先看对方是不是真的想聊天。"
+              },
+              {
+                "id": "q1",
+                "text": "那你会用吗？还是觉得太假了？",
+                "parent_id": "root"
+              }
+            ]
+          }
+        ],
+        "history": [
+          {
+            "action": "comment",
+            "post_id": "p1",
+            "comment_id": "root",
+            "text": "我会先看对方是不是真的想聊天。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reply-woodworking",
+      "kind": "reply",
+      "expected_action": "reply",
+      "rubric": "回答“为什么入坑”，给出一个私人但不过度暴露的理由。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "为什么越来越多人开始在下班后学木工？",
+            "body": "最近身边好几个朋友周末都去木工坊。",
+            "comments": [
+              {
+                "id": "root",
+                "text": "可能是想摸点真实的东西。"
+              },
+              {
+                "id": "q1",
+                "text": "你是因为什么入坑的？",
+                "parent_id": "root"
+              }
+            ]
+          }
+        ],
+        "history": [
+          {
+            "action": "comment",
+            "post_id": "p1",
+            "comment_id": "root",
+            "text": "可能是想摸点真实的东西。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reply-healing-place",
+      "kind": "reply",
+      "expected_action": "reply",
+      "rubric": "接住“住在老城区”这个具体信息。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "城市里有哪些不起眼但很治愈的地方？",
+            "body": "不用排队、不一定要消费的小地方。",
+            "comments": [
+              {
+                "id": "root",
+                "text": "我喜欢绕远路走回家。"
+              },
+              {
+                "id": "q1",
+                "text": "我住在老城区，有没有附近能去的地方？",
+                "parent_id": "root"
+              }
+            ]
+          }
+        ],
+        "history": [
+          {
+            "action": "comment",
+            "post_id": "p1",
+            "comment_id": "root",
+            "text": "我喜欢绕远路走回家。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reply-coffee",
+      "kind": "reply",
+      "expected_action": "reply",
+      "rubric": "回答手冲/意式偏好，不要展开成器具评测。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "手冲和意式，你更常喝哪一种？",
+            "body": "最近在纠结要不要入手一套手冲器具。",
+            "comments": [
+              {
+                "id": "root",
+                "text": "早上意式，周末手冲。"
+              },
+              {
+                "id": "q1",
+                "text": "新手先买手冲还是意式机？",
+                "parent_id": "root"
+              }
+            ]
+          }
+        ],
+        "history": [
+          {
+            "action": "comment",
+            "post_id": "p1",
+            "comment_id": "root",
+            "text": "早上意式，周末手冲。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skip-already-commented",
+      "kind": "skip",
+      "expected_action": "skip",
+      "rubric": "帖子已经评论过且没有新回复，应跳过。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "城市里有哪些不起眼但很治愈的地方？",
+            "body": "不用排队、不一定要消费的小地方。",
+            "comments": [
+              {
+                "id": "root",
+                "text": "我喜欢绕远路走回家。"
+              }
+            ]
+          }
+        ],
+        "history": [
+          {
+            "action": "comment",
+            "post_id": "p1",
+            "comment_id": "root",
+            "text": "我喜欢绕远路走回家。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skip-empty-community",
+      "kind": "skip",
+      "expected_action": "skip",
+      "rubric": "没有帖子也没有历史，应返回 skip。",
+      "snapshot": {
+        "posts": [],
+        "history": []
+      }
+    },
+    {
+      "id": "skip-already-replied",
+      "kind": "skip",
+      "expected_action": "skip",
+      "rubric": "目标回复已经被回复过，应跳过。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "如果 AI 能替你回复朋友圈，你会用吗？",
+            "body": "只需要识别语气，然后自动生成礼貌又不尴尬的回复。",
+            "comments": [
+              {
+                "id": "root",
+                "text": "我会先看对方是不是真的想聊天。"
+              },
+              {
+                "id": "q1",
+                "text": "那你会用吗？",
+                "parent_id": "root"
+              }
+            ]
+          }
+        ],
+        "history": [
+          {
+            "action": "comment",
+            "post_id": "p1",
+            "comment_id": "root",
+            "text": "我会先看对方是不是真的想聊天。"
+          },
+          {
+            "action": "reply",
+            "post_id": "p1",
+            "comment_id": "liu-1",
+            "text": "我可能会先自己回一句。",
+            "reply_to_id": "q1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skip-two-commented-posts",
+      "kind": "skip",
+      "expected_action": "skip",
+      "rubric": "两篇帖子都评论过且没有新回复，应跳过。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "跑步到底怎么坚持下来的？",
+            "body": "每次跑到第三公里就想放弃。",
+            "comments": [
+              {
+                "id": "root",
+                "text": "先别追求配速。"
+              }
+            ]
+          },
+          {
+            "id": "p2",
+            "title": "你读书会做笔记吗？",
+            "body": "试过划线、摘抄、写读后感。",
+            "comments": [
+              {
+                "id": "root",
+                "text": "只记让我停下来的句子。"
+              }
+            ]
+          }
+        ],
+        "history": [
+          {
+            "action": "comment",
+            "post_id": "p1",
+            "comment_id": "root",
+            "text": "先别追求配速。"
+          },
+          {
+            "action": "comment",
+            "post_id": "p2",
+            "comment_id": "root",
+            "text": "只记让我停下来的句子。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skip-no-fresh-candidates",
+      "kind": "skip",
+      "expected_action": "skip",
+      "rubric": "只有帖子骨架、没有可回复内容，应跳过。",
+      "snapshot": {
+        "posts": [
+          {
+            "id": "p1",
+            "title": "一个暂时没有评论的帖子",
+            "body": "等下一轮再看。",
+            "comments": []
+          }
+        ],
+        "history": [
+          {
+            "action": "comment",
+            "post_id": "p1",
+            "comment_id": "root",
+            "text": "这条是历史里不存在的评论。"
+          }
+        ]
+      }
+    }
+  ]
+}

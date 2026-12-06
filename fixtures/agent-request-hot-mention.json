@@ -1,0 +1,82 @@
+{
+  "snapshot": {
+    "posts": [
+      {
+        "id": "p-hot-1",
+        "title": "AI 替你回复朋友圈你会用吗",
+        "body": "只需要识别语气，然后自动生成礼貌又不尴尬的回复。感觉省事，但又好像少了点什么。",
+        "source": null,
+        "agentHint": "省下来的那点客气，也许正好可以留给自己。",
+        "topicId": "t-ai",
+        "hotRank": 2,
+        "mentionsAgent": false,
+        "comments": [
+          {
+            "id": "hot-c1",
+            "text": "可以不常用，但收到不太熟的人消息时可能真会点一下。",
+            "parent_id": null,
+            "source": null,
+            "agentHint": null,
+            "mentionsAgent": false
+          },
+          {
+            "id": "hot-c2",
+            "text": "@刘看山 你觉得这种代回复会让人更轻松还是更疏远？",
+            "parent_id": null,
+            "source": null,
+            "agentHint": "轻松还是疏远，可能取决于回复里还剩下多少自己的语气。",
+            "mentionsAgent": true
+          }
+        ]
+      },
+      {
+        "id": "p-feed-1",
+        "title": "有哪些看起来没用但很快乐的小事？",
+        "body": "想收集一些不需要理由的快乐。",
+        "source": null,
+        "agentHint": null,
+        "topicId": "t-life",
+        "hotRank": null,
+        "mentionsAgent": false,
+        "comments": [
+          {
+            "id": "feed-c1",
+            "text": "把快递盒上的胶带完整撕下来。",
+            "parent_id": null,
+            "source": null,
+            "agentHint": null,
+            "mentionsAgent": false
+          }
+        ]
+      }
+    ],
+    "history": [],
+    "topics": [
+      {
+        "id": "t-ai",
+        "label": "AI 与日常"
+      },
+      {
+        "id": "t-life",
+        "label": "生活碎片"
+      }
+    ],
+    "hotSearches": [
+      {
+        "id": "hot-ai-reply",
+        "rank": 2,
+        "title": "AI 替你回复朋友圈你会用吗",
+        "topicId": "t-ai",
+        "heat": 392000,
+        "tag": "沸",
+        "summary": "有人觉得省事，有人觉得少了点人味。",
+        "postIds": [
+          "p-hot-1"
+        ]
+      }
+    ]
+  },
+  "options": {
+    "candidateOrder": "replies-first"
+  }
+}

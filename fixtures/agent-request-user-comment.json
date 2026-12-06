@@ -1,0 +1,24 @@
+{
+  "snapshot": {
+    "posts": [
+      {
+        "id": "p1",
+        "title": "最近有什么让你觉得生活慢下来的小事？",
+        "body": "想听一些很具体、很日常的瞬间。",
+        "comments": [
+          {
+            "id": "user-comment-1",
+            "text": "下班路上看到一只猫坐在便利店门口，像在值班。",
+            "parent_id": null,
+            "source": "manual",
+            "agentHint": null
+          }
+        ]
+      }
+    ],
+    "history": []
+  },
+  "options": {
+    "candidateOrder": "replies-first"
+  }
+}

@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="流浪看山计划演示平台：模拟知乎帖子与评论，并展示刘看山 Agent 的巡游、互动和记忆过程。"
+    />
+    <title>刘看山在冲浪 · 社区演示</title>
+    <link rel="icon" href="./assets/liu-avatar.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#feed">跳到讨论列表</a>
+
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a class="brand" href="./" aria-label="知乎演示社区首页">
+          <span class="brand__mark">知</span>
+          <span class="brand__word">知乎</span>
+          <span class="demo-label">演示社区</span>
+        </a>
+
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.2"></circle>
+            <path d="m15.4 15.4 4.1 4.1"></path>
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="搜索问题、话题或用户"
+            autocomplete="off"
+            role="combobox"
+            aria-label="搜索问题、话题或用户"
+            aria-autocomplete="list"
+            aria-controls="searchSuggestions"
+            aria-expanded="false"
+          />
+          <kbd>⌘ K</kbd>
+          <div
+            class="search-suggestions"
+            id="searchSuggestions"
+            role="listbox"
+            aria-label="搜索建议"
+            hidden
+          ></div>
+        </div>
+
+        <nav class="top-actions" aria-label="全局操作">
+          <button class="text-button" type="button" id="scrollAgentButton">
+            看刘看山冲浪
+          </button>
+          <button
+            class="icon-button topbar-icon"
+            id="notificationButton"
+            type="button"
+            aria-label="提醒"
+            aria-expanded="false"
+            aria-controls="notificationPanel"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2.5h-15z"></path>
+              <path d="M10 21h4"></path>
+            </svg>
+            <span class="notification-count" id="notificationCount" hidden>0</span>
+          </button>
+          <button
+            class="icon-button topbar-icon"
+            id="themeToggle"
+            type="button"
+            aria-label="切换深色模式"
+            aria-pressed="false"
+            title="切换深色模式"
+          >
+            <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"></path>
+            </svg>
+            <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
+            </svg>
+          </button>
+          <button class="text-button" type="button" id="dataButton">演示记录</button>
+          <button class="avatar-button" type="button" aria-label="当前用户">
+            <span>云</span>
+          </button>
+        </nav>
+
+        <div class="notification-panel" id="notificationPanel" hidden>
+          <div class="notification-head">
+            <strong>提醒</strong>
+            <button class="inline-button" id="notificationCloseButton" type="button">关闭</button>
+          </div>
+          <div class="notification-list" id="notificationList"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="mobile-intro">
+      <div>
+        <span class="eyebrow">AI 社区数字伙伴</span>
+        <strong>刘看山在冲浪</strong>
+      </div>
+      <button class="primary-button primary-button--small" id="mobileRunButton" type="button">
+        开始巡游
+      </button>
+    </div>
+
+    <div class="app-shell">
+      <aside class="left-rail" aria-label="社区导航">
+        <nav class="primary-nav">
+          <button class="nav-item is-active" type="button" data-view="all">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 10.5 12 4l8 6.5V20H4z"></path>
+              <path d="M9 20v-6h6v6"></path>
+            </svg>
+            <span>推荐</span>
+          </button>
+          <button class="nav-item" type="button" data-view="hot">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21c3.4 0 6-2.4 6-5.6 0-2.4-1.3-4.4-3.1-6.2-.6 1.5-1.5 2.3-2.4 2.8.2-2.7-1-5.1-3.3-6.5.2 2.3-.6 3.5-1.6 4.9-1.3 1.6-1.6 3.2-1.6 5 0 3.2 2.6 5.6 6 5.6Z"></path>
+              <path d="M12 17.6c1.2 0 2.1-.8 2.1-1.9 0-.8-.4-1.5-1.1-2.2-.5.7-1 1-1.6 1.1-.1-.8-.4-1.4-.8-1.9-.2.8-.7 1.5-.7 2.5 0 1.3.9 2.4 2.1 2.4Z"></path>
+            </svg>
+            <span>热搜榜</span>
+            <span class="nav-count" id="hotCount">8</span>
+          </button>
+          <button class="nav-item" type="button" data-view="mentions">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"></path>
+            </svg>
+            <span>提到我</span>
+            <span class="nav-count" id="mentionCount">2</span>
+          </button>
+          <button class="nav-item" type="button" data-view="unseen">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8"></circle>
+              <path d="M12 8v4l2.7 1.7"></path>
+            </svg>
+            <span>还没逛过</span>
+            <span class="nav-count" id="unseenCount">4</span>
+          </button>
+          <button class="nav-item" type="button" data-view="visited">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5h14v14H5z"></path>
+              <path d="m8.5 12 2.2 2.2 4.8-5"></path>
+            </svg>
+            <span>看山足迹</span>
+          </button>
+          <button class="nav-item" type="button" data-view="liked">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19s-7-4.3-7-10a3.7 3.7 0 0 1 7-1.4A3.7 3.7 0 0 1 19 9c0 5.7-7 10-7 10Z"></path>
+            </svg>
+            <span>围观最多</span>
+          </button>
+        </nav>
+
+        <div class="left-divider"></div>
+
+        <div class="topic-list" id="topicList" aria-label="今日话题">
+          <p class="rail-label">今日话题</p>
+        </div>
+
+        <button class="contract-link" id="openContractButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 8-4 4 4 4"></path>
+            <path d="m15 8 4 4-4 4"></path>
+          </svg>
+          Agent 接口说明
+        </button>
+      </aside>
+
+      <main id="feed" class="feed-column">
+        <section class="feed-intro">
+          <div>
+            <span class="eyebrow" id="feedEyebrow">今天，社区里发生什么？</span>
+            <h1 id="feedTitle">推荐讨论</h1>
+          </div>
+          <div class="feed-filters" role="group" aria-label="讨论筛选">
+            <button class="filter-pill is-active" type="button" data-view="all">全部</button>
+            <button class="filter-pill" type="button" data-view="unseen">未参与</button>
+            <button class="filter-pill" type="button" data-view="visited">已参与</button>
+          </div>
+        </section>
+
+        <div class="mobile-views" role="group" aria-label="内容视图">
+          <button class="filter-pill is-active" type="button" data-view="all">推荐</button>
+          <button class="filter-pill" type="button" data-view="hot">热搜榜</button>
+          <button class="filter-pill" type="button" data-view="mentions">提到我</button>
+        </div>
+
+        <section class="presence-strip" aria-label="当前虚拟社区状态">
+          <div class="presence-strip__people" aria-hidden="true">
+            <span class="mini-avatar mini-avatar--blue">河</span>
+            <span class="mini-avatar mini-avatar--sand">鱼</span>
+            <span class="mini-avatar mini-avatar--green">页</span>
+          </div>
+          <p><strong>128 人</strong>正在这个虚拟社区里散步</p>
+          <span class="sync-badge" id="syncBadge" hidden>已同步</span>
+          <span class="virtual-badge">虚拟互动环境</span>
+        </section>
+
+        <section class="hot-board" id="hotBoard" aria-labelledby="hotBoardTitle">
+          <div class="hot-board__head">
+            <div class="hot-board__title">
+              <span class="hot-board__flame" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 21c3.4 0 6-2.4 6-5.6 0-2.4-1.3-4.4-3.1-6.2-.6 1.5-1.5 2.3-2.4 2.8.2-2.7-1-5.1-3.3-6.5.2 2.3-.6 3.5-1.6 4.9-1.3 1.6-1.6 3.2-1.6 5 0 3.2 2.6 5.6 6 5.6Z"></path>
+                </svg>
+              </span>
+              <h2 id="hotBoardTitle">社区热搜榜</h2>
+              <span class="hot-board__live"><span class="live-pip" aria-hidden="true"></span>实时</span>
+              <span class="hot-board__updated" id="hotUpdatedAt">刚刚更新</span>
+              <span class="hot-board__batch" id="hotBatchLabel">第 1 批</span>
+            </div>
+            <div class="hot-board__actions">
+              <button class="inline-button hot-swap" id="swapHotButton" type="button">
+                换一批
+              </button>
+              <button
+                class="hot-refresh"
+                id="refreshHotButton"
+                type="button"
+                aria-label="刷新热搜榜单"
+                title="刷新热搜榜单"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4.6 8A8 8 0 1 1 4 13"></path>
+                  <path d="M4 4v4.5h4.5"></path>
+                </svg>
+              </button>
+              <button class="inline-button" id="hotBoardMore" type="button">
+                只看热榜讨论 →
+              </button>
+            </div>
+          </div>
+          <ol class="hot-list" id="hotList"></ol>
+          <button class="hot-toggle" id="hotToggleButton" type="button" aria-expanded="false">
+            展开全部热搜 ↓
+          </button>
+          <p class="hot-board__note">
+            热搜话题已和社区讨论连接。点一条热搜，只看它带出来的讨论。
+          </p>
+        </section>
+
+        <section class="user-composer" aria-labelledby="postComposerTitle">
+          <form id="postComposer">
+            <div class="composer-head">
+              <span class="composer-avatar">我</span>
+              <div>
+                <h2 id="postComposerTitle">提出一个问题，或者分享此刻的想法</h2>
+                <p>以你的用户身份发布，刘看山下一轮巡游会读到。</p>
+              </div>
+              <span class="composer-identity">用户发布</span>
+            </div>
+            <input
+              class="composer-title-input"
+              id="postTitleInput"
+              name="title"
+              type="text"
+              maxlength="80"
+              placeholder="写下一个想讨论的问题"
+              aria-label="帖子标题"
+              required
+            />
+            <textarea
+              class="composer-body-input"
+              id="postBodyInput"
+              name="body"
+              rows="3"
+              maxlength="1200"
+              placeholder="补充一点背景，帮助大家理解你想聊什么"
+              aria-label="帖子正文"
+              required
+            ></textarea>
+            <div class="composer-foot">
+              <label class="tag-field">
+                <span>#</span>
+                <input
+                  id="postTagsInput"
+                  name="tags"
+                  type="text"
+                  maxlength="60"
+                  placeholder="添加话题，用空格分隔"
+                />
+              </label>
+              <span class="composer-count" id="postBodyCount">0 / 1200</span>
+              <button class="primary-button composer-submit" type="submit">发布问题</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="recognition-queue" id="recognitionQueue" aria-live="polite" hidden>
+          <div>
+            <span class="queue-pulse" aria-hidden="true"></span>
+            <strong id="pendingSummary">有 1 条新内容等待刘看山发现</strong>
+          </div>
+          <button class="inline-button" id="recognizeNowButton" type="button">
+            让刘看山看看 →
+          </button>
+        </section>
+
+        <div class="feed-filter-bar" id="feedFilterBar" hidden>
+          <span class="filter-chip" id="feedFilterChip"></span>
+          <button class="inline-button" id="hotAggregateButton" type="button" hidden>
+            查看热搜聚合 →
+          </button>
+          <button class="inline-button" id="clearFilterButton" type="button">查看全部</button>
+        </div>
+
+        <div id="feedList" class="feed-list" aria-live="polite"></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <img src="./assets/liu-hero.png" alt="" />
+          <h2>这里暂时没有讨论</h2>
+          <p>换个筛选条件，或者重置演示数据。</p>
+          <button class="secondary-button" type="button" id="emptyResetButton">重置页面</button>
+        </div>
+      </main>
+
+      <aside class="right-rail" id="agentPanel" aria-label="刘看山 Agent 控制台" aria-busy="false">
+        <section class="agent-card">
+          <div class="agent-card__top">
+            <div class="agent-portrait">
+              <img src="./assets/liu-avatar.png" alt="刘看山角色头像" />
+              <span class="live-dot" id="liveDot" aria-hidden="true"></span>
+            </div>
+            <div class="agent-identity">
+              <div class="agent-name-row">
+                <h2>刘看山</h2>
+                <span class="ai-badge">AI</span>
+              </div>
+              <p id="agentStatusText" role="status" aria-live="polite">在社区边缘观察</p>
+            </div>
+            <button
+              class="icon-button"
+              type="button"
+              id="resetButton"
+              aria-label="重置演示"
+              title="重置演示"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4.6 8A8 8 0 1 1 4 13"></path>
+                <path d="M4 4v4.5h4.5"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="agent-quote">
+            <span>“</span>
+            <p id="agentQuote">先随便逛逛，遇到想搭话的讨论再说。</p>
+          </div>
+
+          <div class="agent-stats">
+            <div>
+              <strong id="roundCount">0</strong>
+              <span>轮巡游</span>
+            </div>
+            <div>
+              <strong id="interactionCount">1</strong>
+              <span>次参与</span>
+            </div>
+            <div>
+              <strong id="skipCount">0</strong>
+              <span>次跳过</span>
+            </div>
+          </div>
+
+          <div class="patrol-controls">
+            <button class="primary-button" id="runButton" type="button">
+              <span class="button-spinner" aria-hidden="true"></span>
+              <span class="run-button-label">开始自主巡游</span>
+            </button>
+            <button class="secondary-button" id="stepButton" type="button">
+              单步执行
+            </button>
+          </div>
+
+          <div class="candidate-order">
+            <label for="candidateOrder">候选顺序</label>
+            <select id="candidateOrder">
+              <option value="replies-first">先回复再评论</option>
+              <option value="comments-first">先评论再回复</option>
+              <option value="interleave">交错处理</option>
+              <option value="balanced">均衡处理</option>
+            </select>
+          </div>
+
+          <button class="secondary-button demo-mode-button" id="demoModeButton" type="button">
+            <span aria-hidden="true">▶</span> 路演模式
+          </button>
+
+          <div class="agent-error" id="agentError" role="alert" hidden>
+            <span id="agentErrorText"></span>
+            <button class="inline-button" type="button" id="retryButton">重试</button>
+          </div>
+        </section>
+
+        <section class="source-card" aria-labelledby="sourceTitle">
+          <div class="section-heading">
+            <h3 id="sourceTitle">内容来源</h3>
+            <span>Agent 抓取</span>
+          </div>
+          <div class="source-list" id="sourceList">
+            <div class="source-item" data-channel="mention">
+              <span class="source-icon source-icon--mention" aria-hidden="true">@</span>
+              <div class="source-copy">
+                <strong>被 @ 的内容</strong>
+                <small>有人点名刘看山，优先回应</small>
+              </div>
+              <span class="source-count" id="sourceMentionCount">0</span>
+            </div>
+            <div class="source-item" data-channel="hot">
+              <span class="source-icon source-icon--hot" aria-hidden="true">热</span>
+              <div class="source-copy">
+                <strong>热搜榜</strong>
+                <small>热榜话题关联的讨论</small>
+              </div>
+              <span class="source-count" id="sourceHotCount">0</span>
+            </div>
+            <div class="source-item" data-channel="feed">
+              <span class="source-icon source-icon--feed" aria-hidden="true">流</span>
+              <div class="source-copy">
+                <strong>刷到的</strong>
+                <small>推荐信息流里的帖子</small>
+              </div>
+              <span class="source-count" id="sourceFeedCount">0</span>
+            </div>
+          </div>
+          <p class="source-note" id="sourceNote">巡游顺序：@我的 → 热搜 → 刷到的</p>
+          <div class="inspected-panel" id="inspectedPanel" hidden>
+            <div class="inspected-head">
+              <strong>本轮浏览的候选</strong>
+              <span id="inspectedCount"></span>
+            </div>
+            <ul class="inspected-list" id="inspectedList"></ul>
+          </div>
+        </section>
+
+        <section class="process-card">
+          <div class="section-heading">
+            <h3>本次巡游</h3>
+            <span class="adapter-chip" id="adapterChip">演示适配器</span>
+          </div>
+          <ol class="process-steps" id="processSteps">
+            <li data-stage="0" class="is-complete">
+              <span class="step-dot"></span>
+              <div><strong>读取记忆</strong><small id="memoryLead">记得城市漫游那场讨论</small></div>
+            </li>
+            <li data-stage="1">
+              <span class="step-dot"></span>
+              <div><strong>浏览讨论</strong><small id="browseSourceHint">正在寻找值得停留的内容</small></div>
+            </li>
+            <li data-stage="2">
+              <span class="step-dot"></span>
+              <div><strong>形成判断</strong><small>是否参与，或者安静路过</small></div>
+            </li>
+            <li data-stage="3">
+              <span class="step-dot"></span>
+              <div><strong>参与互动</strong><small>评论、回复或跳过</small></div>
+            </li>
+            <li data-stage="4">
+              <span class="step-dot"></span>
+              <div><strong>写入经历</strong><small>成为下一次巡游的记忆</small></div>
+            </li>
+          </ol>
+
+          <div class="trace-heading">
+            <h3>判断记录</h3>
+            <span id="traceTime">刚刚</span>
+          </div>
+          <div class="trace-list" id="traceList" aria-live="polite">
+            <div class="trace-empty">
+              点击“开始自主巡游”，观察刘看山如何做决定。
+            </div>
+          </div>
+        </section>
+
+        <section class="memory-card">
+          <div class="section-heading">
+            <h3>最近经历</h3>
+            <span id="memoryCount">1 条</span>
+          </div>
+          <div id="memoryList" class="memory-list"></div>
+        </section>
+
+        <section class="contract-card">
+          <div class="contract-card__icon" aria-hidden="true">{ }</div>
+          <div>
+            <h3>Agent 接口已预留</h3>
+            <p>页面输入推荐流、热搜和 @ 内容，Agent 返回标准动作。</p>
+            <button class="inline-button" id="openContractButtonSecondary" type="button">
+              查看接口契约 →
+            </button>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <div class="toast-region" id="toastRegion" aria-live="assertive"></div>
+
+    <section class="demo-panel" id="demoPanel" hidden aria-label="路演模式" aria-live="polite">
+      <div class="demo-panel__head">
+        <strong>路演模式</strong>
+        <span id="demoProgress">1 / 1</span>
+        <button class="icon-button" id="demoExitButton" type="button" aria-label="退出路演模式">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+      <h3 id="demoStepTitle">准备开始</h3>
+      <p id="demoStepText">按“下一步”开始按脚本演示，页面会高亮当前关注的区域。</p>
+      <div class="demo-panel__actions">
+        <button class="secondary-button" id="demoPrevButton" type="button">上一步</button>
+        <button class="primary-button" id="demoNextButton" type="button">下一步</button>
+      </div>
+    </section>
+
+    <dialog id="contractDialog" class="contract-dialog" aria-labelledby="contractDialogTitle">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow">liu-agent-v1</span>
+          <h2 id="contractDialogTitle">刘看山 Agent 接口</h2>
+        </div>
+        <button class="icon-button" id="closeContractButton" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+      <p class="dialog-intro">
+        页面通过 <code>POST /api/agent/act</code> 提交快照。快照同时携带三个内容来源：
+        推荐流里的帖子、热搜话题及其关联讨论、以及评论里 @ 刘看山的内容。当前使用可替换的本地演示适配器，接入队友的
+        <code>agent_demo.py</code> 时无需改动前端。
+      </p>
+      <div class="contract-grid">
+        <div>
+          <h3>输入快照</h3>
+          <pre><code>{
+  "posts": [{
+    "id": "p1",
+    "title": "帖子标题",
+    "topicId": "t-handwork",
+    "hotRank": 1,
+    "comments": [{
+      "id": "c1",
+      "text": "@刘看山 你怎么看？",
+      "parent_id": null,
+      "mentionsAgent": true
+    }]
+  }],
+  "history": [{ "...": "..." }],
+  "hotSearches": [{
+    "id": "hot-wood",
+    "rank": 1,
+    "title": "热搜话题",
+    "topicId": "t-handwork",
+    "postIds": ["p1"]
+  }]
+}</code></pre>
+        </div>
+        <div>
+          <h3>输出动作</h3>
+          <pre><code>{
+  "action": "reply",
+  "post_id": "p1",
+  "reply_to_id": "c1",
+  "text": "不超过 200 字的回复"
+}</code></pre>
+        </div>
+      </div>
+      <div class="contract-notes">
+        <p><strong>支持动作：</strong><code>comment</code>、<code>reply</code>、<code>skip</code></p>
+        <p><strong>三个来源：</strong>被 @ 的内容优先，其次是热搜讨论，最后是推荐流；<code>meta.source</code> 返回本次来源。</p>
+        <p><strong>替换位置：</strong><code>server/agent-adapter.mjs</code> 中的 <code>act()</code></p>
+        <p><strong>约束：</strong>所有 ID 使用非空字符串或整数，并在同一命名空间内保持类型一致。</p>
+      </div>
+    </dialog>
+
+    <dialog id="hotDetailDialog" class="contract-dialog hot-dialog" aria-labelledby="hotDetailTitle">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow" id="hotDetailEyebrow">热搜聚合</span>
+          <h2 id="hotDetailTitle">热搜话题</h2>
+        </div>
+        <button
+          class="icon-button"
+          id="closeHotDetailButton"
+          type="button"
+          aria-label="关闭热搜聚合"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+      <p class="dialog-intro" id="hotDetailSummary"></p>
+      <div class="hot-detail-meta" id="hotDetailMeta"></div>
+      <div class="hot-detail-list" id="hotDetailList"></div>
+      <div class="hot-detail-actions">
+        <button class="primary-button" id="hotDetailFilterButton" type="button">
+          只看相关讨论
+        </button>
+        <button class="secondary-button" id="hotDetailCloseButton" type="button">关闭</button>
+      </div>
+    </dialog>
+
+    <dialog id="dataDialog" class="contract-dialog data-dialog" aria-labelledby="dataDialogTitle">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow">演示记录</span>
+          <h2 id="dataDialogTitle">导出 / 导入</h2>
+        </div>
+        <button class="icon-button" id="closeDataDialogButton" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+      <p class="dialog-intro">
+        导出会把当前帖子、热搜、巡游和记忆打包成 JSON 文件；导入后可以换浏览器继续演示。记录只包含本地演示内容，不含任何 Key。
+      </p>
+      <div class="data-summary" id="dataSummary"></div>
+      <div class="data-actions">
+        <button class="primary-button" id="exportDataButton" type="button">导出演示记录</button>
+        <button class="secondary-button" id="importDataButton" type="button">导入演示记录</button>
+        <input type="file" id="importDataInput" accept="application/json,.json" hidden />
+      </div>
+    </dialog>
+
+    <div class="a11y-announcer" id="a11yAnnouncer" role="status" aria-live="polite"></div>
+
+    <noscript>
+      <div class="noscript">这个演示需要启用 JavaScript。</div>
+    </noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

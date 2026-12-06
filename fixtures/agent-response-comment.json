@@ -1,0 +1,12 @@
+{
+  "action": {
+    "action": "comment",
+    "post_id": "user-post-1",
+    "reply_to_id": null,
+    "text": "第一次独行可以给行程留一点空白。没有安排的那半天，常常会变成最记得住的部分。"
+  },
+  "meta": {
+    "adapter": "http-webhook",
+    "rationale": "用户刚刚发布新问题，仍在等待第一条自然回应。"
+  }
+}

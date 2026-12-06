@@ -1,0 +1,17 @@
+{
+  "name": "liu-kanshan-community-demo",
+  "version": "1.6.1",
+  "private": true,
+  "type": "module",
+  "description": "刘看山 AI 社区演示平台（热搜 + 推荐流 + @我的三渠道；实时热搜、聚合弹层、深链、SSE 多端同步、路演模式、深色主题），无真实知乎接入",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test",
+    "test:e2e": "node scripts/e2e-browser.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
