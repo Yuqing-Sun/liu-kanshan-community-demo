@@ -236,6 +236,15 @@ $env:OPENAI_API_KEY = "你的密钥"
 node server.mjs
 ```
 
+DeepSeek 或其他 OpenAI-compatible 服务使用 Chat Completions 模式：
+
+```bash
+OPENAI_API_MODE=chat
+OPENAI_BASE_URL=https://api.deepseek.com
+OPENAI_MODEL=deepseek-flash
+OPENAI_API_KEY=<由部署环境注入>
+```
+
 页面地址为 http://localhost:4173。若同时配置 `AGENT_WEBHOOK_URL`，服务优先使用该地址。Agent 可以在正文末尾加一个可选标记，例如 `[表情:开心到飞起]`。后端识别「好奇」「开心」「灵感」「开心到飞起」「好耶」「冲鸭」「喜欢你」「哼」「不」「无语」「我不开心」，把标记转为 `meta.sticker`，评论正文和历史保留纯文本。
 
 确定性演示会按讨论情绪为部分动作附加表情，表情包不是每条都有。

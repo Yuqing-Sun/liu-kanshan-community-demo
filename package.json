@@ -1,6 +1,6 @@
 {
   "name": "liu-kanshan-community-demo",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "private": true,
   "type": "module",
   "description": "刘看山 AI 社区演示平台（热搜 + 推荐流 + @我的三渠道；实时热搜、聚合弹层、深链、SSE 多端同步、路演模式、深色主题），无真实知乎接入",

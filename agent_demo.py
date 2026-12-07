@@ -10,7 +10,8 @@
 PowerShell 中运行 py -m pip install openai，设置
 $env:OPENAI_API_KEY = "你的密钥"，然后运行 py agent_demo.py --check。
 连接检查通过后，运行 py agent_demo.py --live 查看真实草稿。
-通过 OPENAI_MODEL 更换模型时，所选模型须支持 Responses API 的结构化输出。
+默认使用 OpenAI Responses API；OpenAI-compatible 服务可设 OPENAI_API_MODE=chat。
+DeepSeek 示例：OPENAI_BASE_URL=https://api.deepseek.com、OPENAI_MODEL=deepseek-flash。
 联调排查：用 --verbose 查看跳过原因，用 --max-calls 限制单轮模型请求次数。
 长讨论串：用 --context-items 限制发给模型的近期评论和历史条数；
 开启后，comments 和 history 按从旧到新的顺序传入。
@@ -914,7 +915,7 @@ def _env_number(name, default, cast, minimum):
 
 
 def create_live_generator(*, raise_on_failure=False):
-    """建立 OpenAI Responses API 的模型生成函数。"""
+    """建立 Responses API 或 OpenAI-compatible Chat Completions 生成函数。"""
     if not os.environ.get("OPENAI_API_KEY"):
         raise RuntimeError("请先设置 OPENAI_API_KEY 环境变量")
 
@@ -926,45 +927,62 @@ def create_live_generator(*, raise_on_failure=False):
     timeout = _env_number("OPENAI_TIMEOUT_SECONDS", 20.0, float, 1.0)
     max_retries = _env_number("OPENAI_MAX_RETRIES", 2, int, 0)
     max_output_tokens = _env_number("OPENAI_MAX_OUTPUT_TOKENS", 512, int, 1)
-    client = OpenAI(
-        api_key=os.environ["OPENAI_API_KEY"],
-        timeout=timeout,
-        max_retries=max_retries,
-    )
-    model = os.environ.get("OPENAI_MODEL", "gpt-4.1-mini")
+    api_mode = os.environ.get("OPENAI_API_MODE", "responses").strip().lower()
+    if api_mode not in ("responses", "chat"):
+        raise RuntimeError("OPENAI_API_MODE 必须是 responses 或 chat")
+    base_url = os.environ.get("OPENAI_BASE_URL", "").strip() or None
+    client_options = {
+        "api_key": os.environ["OPENAI_API_KEY"],
+        "timeout": timeout,
+        "max_retries": max_retries,
+    }
+    if base_url:
+        client_options["base_url"] = base_url
+    client = OpenAI(**client_options)
+    default_model = "deepseek-chat" if api_mode == "chat" else "gpt-4.1-mini"
+    model = os.environ.get("OPENAI_MODEL", default_model)
 
     def generate(messages):
         started = time.perf_counter()
         try:
-            response = client.responses.create(
-                model=model,
-                max_output_tokens=max_output_tokens,
-                store=False,
-                input=[
-                    {"role": message["role"], "content": message["content"]}
-                    for message in messages
-                ],
-                text={
-                    "format": {
-                        "type": "json_schema",
-                        "name": "comment_draft",
-                        "strict": True,
-                        "schema": {
-                            "type": "object",
-                            "properties": {"text": {"type": "string"}},
-                            "required": ["text"],
-                            "additionalProperties": False,
+            if api_mode == "chat":
+                response = client.chat.completions.create(
+                    model=model,
+                    messages=messages,
+                    max_tokens=max_output_tokens,
+                    temperature=0.7,
+                    response_format={"type": "json_object"},
+                )
+            else:
+                response = client.responses.create(
+                    model=model,
+                    max_output_tokens=max_output_tokens,
+                    store=False,
+                    input=[
+                        {"role": message["role"], "content": message["content"]}
+                        for message in messages
+                    ],
+                    text={
+                        "format": {
+                            "type": "json_schema",
+                            "name": "comment_draft",
+                            "strict": True,
+                            "schema": {
+                                "type": "object",
+                                "properties": {"text": {"type": "string"}},
+                                "required": ["text"],
+                                "additionalProperties": False,
+                            },
                         },
                     },
-                },
-            )
+                )
             latency_ms = (time.perf_counter() - started) * 1000
             usage = getattr(response, "usage", None)
             logger.info(
                 "模型请求完成 model=%s status=%s latency_ms=%.0f input_tokens=%s output_tokens=%s",
                 model, getattr(response, "status", None), latency_ms,
-                getattr(usage, "input_tokens", None),
-                getattr(usage, "output_tokens", None),
+                getattr(usage, "input_tokens", getattr(usage, "prompt_tokens", None)),
+                getattr(usage, "output_tokens", getattr(usage, "completion_tokens", None)),
             )
         except APIError as exc:
             hints = {
@@ -983,15 +1001,27 @@ def create_live_generator(*, raise_on_failure=False):
             if raise_on_failure:
                 raise RuntimeError(message) from exc
             raise OSError(message) from exc
-        if response.status not in (None, "completed"):
-            raise ModelResponseError("模型响应未完成，当前候选没有有效草稿")
-        if any(
-            content.type == "refusal"
-            for item in response.output if item.type == "message"
-            for content in item.content
-        ):
-            raise ModelResponseError("模型拒绝生成当前候选的草稿")
-        return response.output_text
+        if api_mode == "chat":
+            choices = getattr(response, "choices", None) or []
+            if not choices:
+                raise ModelResponseError("模型返回空响应，当前候选没有有效草稿")
+            choice = choices[0]
+            if getattr(choice, "finish_reason", None) not in (None, "stop"):
+                raise ModelResponseError("模型响应未完成，当前候选没有有效草稿")
+            content = getattr(getattr(choice, "message", None), "content", "")
+            if not isinstance(content, str) or not content.strip():
+                raise ModelResponseError("模型返回空正文，当前候选没有有效草稿")
+            return content
+        else:
+            if response.status not in (None, "completed"):
+                raise ModelResponseError("模型响应未完成，当前候选没有有效草稿")
+            if any(
+                content.type == "refusal"
+                for item in response.output if item.type == "message"
+                for content in item.content
+            ):
+                raise ModelResponseError("模型拒绝生成当前候选的草稿")
+            return response.output_text
 
     return generate
 
@@ -1309,6 +1339,43 @@ def run_self_tests():
             self.assertEqual(create.call_args.kwargs["max_output_tokens"], 640)
             self.assertEqual(sdk.OpenAI.call_args.kwargs["timeout"], 5.0)
             self.assertEqual(sdk.OpenAI.call_args.kwargs["max_retries"], 0)
+
+        def test_live_generator_chat_completions_for_deepseek(self):
+            create = Mock(return_value=SimpleNamespace(
+                choices=[SimpleNamespace(
+                    finish_reason="stop",
+                    message=SimpleNamespace(content='{"text":"deepseek ok"}'),
+                )],
+                usage=SimpleNamespace(prompt_tokens=12, completion_tokens=4),
+            ))
+            sdk = SimpleNamespace(
+                APIError=type("APIError", (Exception,), {}),
+                APITimeoutError=type("APITimeoutError", (Exception,), {}),
+                OpenAI=Mock(return_value=SimpleNamespace(
+                    chat=SimpleNamespace(completions=SimpleNamespace(create=create)),
+                )),
+            )
+            with (
+                patch.dict(sys.modules, {"openai": sdk}),
+                patch.dict(os.environ, {
+                    "OPENAI_API_KEY": "test",
+                    "OPENAI_API_MODE": "chat",
+                    "OPENAI_BASE_URL": "https://api.deepseek.com",
+                    "OPENAI_MODEL": "deepseek-flash",
+                }),
+            ):
+                generate = create_live_generator()
+                result = generate([{"role": "user", "content": "test"}])
+
+            self.assertEqual(result, '{"text":"deepseek ok"}')
+            self.assertEqual(create.call_args.kwargs["model"], "deepseek-flash")
+            self.assertEqual(create.call_args.kwargs["max_tokens"], 512)
+            self.assertEqual(
+                create.call_args.kwargs["response_format"], {"type": "json_object"}
+            )
+            self.assertEqual(
+                sdk.OpenAI.call_args.kwargs["base_url"], "https://api.deepseek.com"
+            )
 
         def test_check_requires_expected_confirmation(self):
             for response, expected_code, expected_message in (

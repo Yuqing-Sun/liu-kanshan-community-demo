@@ -738,5 +738,7 @@ export const adapterInfo = {
   inputFields: ["posts", "history", "hotSearches"],
   description: process.env.AGENT_WEBHOOK_URL
     ? "通过 AGENT_WEBHOOK_URL 转发给外部 Agent 服务。"
-    : "本地演示适配器，从推荐流、热搜榜、@我的三个来源挑选候选，行为与 agent_demo.py 的动作契约一致。"
+    : process.env.AGENT_PYTHON
+      ? "通过本地 Python Agent 调用真实模型，保留三渠道候选与 agent_demo.py 动作契约。"
+      : "本地演示适配器，从推荐流、热搜榜、@我的三个来源挑选候选，行为与 agent_demo.py 的动作契约一致。"
 };

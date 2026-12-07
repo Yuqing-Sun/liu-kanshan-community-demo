@@ -1,5 +1,12 @@
 # 更新日志
 
+## 1.6.2 - 2026-12-07
+
+- Python Agent 增加 OpenAI-compatible Chat Completions 模式。
+- 支持通过 `OPENAI_BASE_URL`、`OPENAI_API_MODE=chat` 接入 DeepSeek。
+- 线上增加独立 Python 虚拟环境与运行时环境启动脚本。
+- `/api/health` 已验证切换为 `adapter.name=local-python`、`mode=python`。
+
 ## 1.6.1 - 2026-12-06
 
 - 新增 8 张刘看山情绪表情包：开心到飞起、我不开心、哼、喜欢你、好耶、不、冲鸭、无语。
